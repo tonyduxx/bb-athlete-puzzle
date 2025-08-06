@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BB Athlete Puzzles</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+      background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+    
+    h1 {
+      margin-top: 40px;
+      font-size: 2.5em;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 8px #000, 0 0 10px #1e90ff;
+      color: #ffcc00;
+      font-family: 'Bebas Neue', Impact, 'Arial Black', sans-serif;
+    }
+
+    #puzzle {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      grid-template-rows: repeat(4, 100px);
+      gap: 4px;
+      background: #222;
+      border: 4px solid #ffcc00;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px 0 rgba(30,144,255,0.25), 0 2px 8px #000;
+      margin-top: 30px;
+    }
+
+    .tile {
+      width: 100px;
+      height: 100px;
+      background-size: 400px 400px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #1e90ff44;
+      border: 2px solid #fff;
+      position: relative;
+      background-color: #1e90ff22;
+    }
+    .tile:hover:not(.empty) {
+      transform: scale(1.07);
+      box-shadow: 0 4px 16px #ffcc00aa, 0 2px 8px #1e90ff;
+      z-index: 2;
+      border-color: #ffcc00;
+    }
+    .empty {
+      background: none;
+      cursor: default;
+      border: 2px dashed #ffcc00;
+      box-shadow: none;
+    }
+
+    #message {
+      margin-top: 18px;
+      font-size: 1.3em;
+      text-align: center;
+      color: #ffcc00;
+      text-shadow: 1px 1px 6px #000;
+      min-height: 1.5em;
+    }
+
+    #moves {
+      margin-top: 8px;
+      font-size: 1.1em;
+      color: #1e90ff;
+      font-weight: bold;
+      text-shadow: 1px 1px 4px #000;
+    }
+
+    #new-puzzle-btn {
+      margin-top: 18px;
+      padding: 10px 28px;
+      font-size: 1.1em;
+      background: linear-gradient(90deg, #ffcc00 0%, #1e90ff 100%);
+      color: #222;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 8px #1e90ff44;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.1s;
+    }
+    #new-puzzle-btn:hover {
+      background: linear-gradient(90deg, #1e90ff 0%, #ffcc00 100%);
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    #upload-section {
+      margin-top: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(44,83,100,0.7);
+      border-radius: 12px;
+      padding: 18px 28px 18px 28px;
+      box-shadow: 0 2px 12px #1e90ff33;
+      border: 2px solid #ffcc00;
+    }
+    #upload-label {
+      font-size: 1.1em;
+      color: #fff;
+      margin-bottom: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-shadow: 1px 1px 4px #000;
+    }
+    #upload {
+      margin: 0;
+      background: #fff;
+      color: #222;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 1em;
+      border: 1px solid #1e90ff;
+      box-shadow: 0 1px 4px #1e90ff22;
+    }
+    @media (max-width: 500px) {
+      #puzzle {
+        grid-template-columns: repeat(4, 60px);
+        grid-template-rows: repeat(4, 60px);
+      }
+      .tile {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>BB Athlete Puzzles</h1>
+  <div id="puzzle"></div>
+  <div id="message"></div>
+  <div id="moves">Moves: 0</div>
+  <button id="new-puzzle-btn">New Puzzle</button>
+  <div id="upload-section">
+    <span id="upload-label">Want to Play With Your Own Photo? Upload It Here:</span>
+    <input type="file" id="upload" accept="image/*" />
+  </div>
+  <audio id="move-sound" src="https://cdn.pixabay.com/download/audio/2023/03/05/audio_0e5d6446b0.mp3?filename=button-124476.mp3"></audio>
+  <script>
+    // List of all available athlete images in the folder
+    const athleteImages = [
+      'peyton manning.jpg',
+      'tom brady.jpg',
+      'pat mahomes.jpg',
+      'josh allen.webp',
+      'lamar jackson.jpg',
+      'shohei otani.webp',
+      'mike trout.jpg',
+      'aaron judge.avif',
+      'simone biles.webp',
+      'michael phelps.webp',
+      'tiger woods.jpg',
+      'napheesa collier.avif',
+      'caitlin clark.jpg',
+      'aja wilson.webp',
+      'cooper flagg.avif',
+      'michael jordan.webp',
+      'lebron james.jpg',
+      'kobe bryant.webp',
+      'steph curry.jpg',
+      'serena williams.jpg',
+      'Usain Bolt.jpg'
+    ];
+    const gridSize = 4;
+    const totalTiles = gridSize * gridSize;
+    let emptyIndex;
+    let tiles = [];
+    let currentImage = null;
+    let customImage = null;
+    let moveCount = 0;
+    let isCustom = false;
+
+    const moveSound = document.getElementById('move-sound');
+    const newPuzzleBtn = document.getElementById('new-puzzle-btn');
+
+    function shuffle(array) {
+      let currentIndex = array.length;
+      while (currentIndex !== 0) {
+        let randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    function isSolvable(arr) {
+      let inversions = 0;
+      let flat = arr.filter(n => n !== null);
+      for (let i = 0; i < flat.length; i++) {
+        for (let j = i + 1; j < flat.length; j++) {
+          if (flat[i] > flat[j]) inversions++;
+        }
+      }
+      let row = Math.floor(arr.indexOf(null) / gridSize);
+      return (row % 2 === 0) === (inversions % 2 === 0);
+    }
+
+    function generateTiles(imageSrc, isCustomImage = false) {
+      const puzzle = document.getElementById('puzzle');
+      puzzle.innerHTML = '';
+      moveCount = 0;
+      document.getElementById('moves').innerText = `Moves: ${moveCount}`;
+
+      const order = shuffle([...Array(totalTiles - 1).keys()].concat(null));
+      while (!isSolvable(order)) shuffle(order);
+
+      tiles = order.map((value, i) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        if (value === null) {
+          tile.classList.add('empty');
+          emptyIndex = i;
+        } else {
+          // Use value (original tile number) for correct background position
+          const row = Math.floor(value / gridSize);
+          const col = value % gridSize;
+          let imgUrl = isCustomImage ? imageSrc : `athletes/${encodeURIComponent(imageSrc)}`;
+          tile.style.backgroundImage = `url(${imgUrl})`;
+          tile.style.backgroundPosition = `-${col * 100}px -${row * 100}px`;
+          tile.style.backgroundSize = '400px 400px';
+          tile.dataset.index = i;
+        }
+        puzzle.appendChild(tile);
+        return value;
+      });
+
+      addTileListeners(imageSrc, isCustomImage);
+    }
+
+    function addTileListeners(imageSrc, isCustomImage = false) {
+      document.querySelectorAll('.tile').forEach((tile, index) => {
+        tile.addEventListener('click', () => {
+          if (tiles[index] === null) return;
+
+          const neighbors = [
+            index - 1, index + 1,
+            index - gridSize, index + gridSize
+          ];
+
+          if (neighbors.includes(emptyIndex) &&
+              Math.abs((index % gridSize) - (emptyIndex % gridSize)) <= 1 &&
+              Math.abs(Math.floor(index / gridSize) - Math.floor(emptyIndex / gridSize)) <= 1) {
+            [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+            moveSound.play();
+            moveCount++;
+            document.getElementById('moves').innerText = `Moves: ${moveCount}`;
+            generateFromState(imageSrc, isCustomImage);
+            checkWin(imageSrc, isCustomImage);
+          }
+        });
+      });
+    }
+
+    function generateFromState(imageSrc, isCustomImage = false) {
+      const puzzle = document.getElementById('puzzle');
+      puzzle.innerHTML = '';
+
+      tiles.forEach((value, i) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        if (value === null) {
+          tile.classList.add('empty');
+          emptyIndex = i;
+        } else {
+          // Use value (original tile number) for correct background position
+          const row = Math.floor(value / gridSize);
+          const col = value % gridSize;
+          let imgUrl = isCustomImage ? imageSrc : `athletes/${encodeURIComponent(imageSrc)}`;
+          tile.style.backgroundImage = `url(${imgUrl})`;
+          tile.style.backgroundPosition = `-${col * 100}px -${row * 100}px`;
+          tile.style.backgroundSize = '400px 400px';
+          tile.dataset.index = i;
+        }
+        puzzle.appendChild(tile);
+      });
+
+      addTileListeners(imageSrc, isCustomImage);
+    }
+
+    function checkWin(imageSrc, isCustomImage = false) {
+      for (let i = 0; i < totalTiles - 1; i++) {
+        if (tiles[i] !== i) return;
+      }
+      document.getElementById('message').innerText = `🏆 Puzzle Complete in ${moveCount} moves!`;
+      setTimeout(() => {
+        document.getElementById('message').innerText = '';
+        if (isCustom) {
+          generateTiles(customImage, true);
+        } else {
+          randomAthlete();
+        }
+      }, 4000);
+    }
+
+    function randomAthlete() {
+      isCustom = false;
+      const chosen = athleteImages[Math.floor(Math.random() * athleteImages.length)];
+      currentImage = chosen;
+      customImage = null;
+      generateTiles(chosen, false);
+    }
+
+    // On load, automatically select a random athlete image
+    window.onload = randomAthlete;
+
+    document.getElementById('upload').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          customImage = e.target.result;
+          isCustom = true;
+          generateTiles(customImage, true);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    newPuzzleBtn.addEventListener('click', () => {
+      if (isCustom && customImage) {
+        generateTiles(customImage, true);
+      } else {
+        randomAthlete();
+      }
+      document.getElementById('message').innerText = '';
+    });
+  </script>
+</body>
+</html>
